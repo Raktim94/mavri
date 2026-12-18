@@ -3,14 +3,14 @@
 #   docker run -p 3001:3001 -v mavri-data:/data mavri
 # Or: docker compose up -d --build
 
-FROM node:20-alpine AS web
+FROM node:26-alpine AS web
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm install
 COPY web ./web
 RUN npm run build
 
-FROM golang:1.24-alpine AS server
+FROM golang:1.27-alpine AS server
 WORKDIR /src
 COPY server/go.mod server/go.sum ./
 RUN go mod download
@@ -19,7 +19,7 @@ ARG VERSION=2.5.0
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/Raktim94/mavri/server/internal/web.Version=${VERSION}" -o /mavri ./cmd/mavri \
  && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/Raktim94/mavri/server/internal/web.Version=${VERSION}" -o /mavri-mcp ./cmd/mavri-mcp
 
-FROM alpine:3.20
+FROM alpine:3.23
 RUN adduser -D -u 10001 mavri && mkdir /data && chown mavri /data
 COPY --from=server /mavri /mavri-mcp /usr/local/bin/
 COPY --from=web /app/dist-fe /app/dist-fe
